@@ -119,6 +119,7 @@ SP.Locales.ptBR = {
   PROFILE_NONE_SELECTED = "Escolha um perfil à esquerda.",
   PROFILE_SAVED_AT = "Salvo: %s",
   PROFILE_MATCHES = "Em uso: corresponde às suas configurações atuais.",
+  PROFILE_SAME = "Igual às suas configurações atuais, mas não é o perfil em uso.",
   PROFILE_DIFFERS = "%d configuração(ões) diferem das suas atuais.",
   PROFILE_COUNT = "Configurações no perfil: %d (conjunto normal e de raide)",
   PROFILE_NOTE = "Um perfil guarda cada configuração que o Settings+ pode mudar, no conjunto normal e no de raide, e vale para todos os personagens da conta. \"Usar perfil\" aplica todas de uma vez. Um perfil nunca muda seu snapshot, então \"Voltar ao snapshot\" sempre leva você de volta.",

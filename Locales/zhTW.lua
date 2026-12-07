@@ -119,6 +119,7 @@ SP.Locales.zhTW = {
   PROFILE_NONE_SELECTED = "請在左側選擇一個設定檔。",
   PROFILE_SAVED_AT = "儲存於：%s",
   PROFILE_MATCHES = "使用中：與目前設定相同。",
+  PROFILE_SAME = "與你目前的設定相同，但不是正在使用的設定檔。",
   PROFILE_DIFFERS = "有 %d 項設定與目前不同。",
   PROFILE_COUNT = "設定檔中的設定：%d 項（一般和團隊設定）",
   PROFILE_NOTE = "設定檔包含 Settings+ 能變更的每項設定，一般和團隊設定都在內，並適用於帳號下的所有角色。「使用設定檔」會一次套用全部設定。設定檔從不變更你的快照，因此「還原到快照」永遠能讓你回到原樣。",

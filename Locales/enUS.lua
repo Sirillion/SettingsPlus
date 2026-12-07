@@ -37,6 +37,7 @@ SP.Locales.enUS = {
   PROFILE_NONE_SELECTED = "Choose a profile on the left.",
   PROFILE_SAVED_AT = "Saved: %s",
   PROFILE_MATCHES = "In use: it matches your settings now.",
+  PROFILE_SAME = "The same as your settings now, but not the profile in use.",
   PROFILE_DIFFERS = "%d setting(s) differ from yours now.",
   PROFILE_COUNT = "Settings in the profile: %d (normal and raid set)",
   PROFILE_NOTE = "A profile holds every setting Settings+ can change, in both the normal and the raid set, and is kept for every character on the account. Use Profile puts them all into the game at once. Your snapshot is never changed by a profile, so Revert to Snapshot always takes you back.",

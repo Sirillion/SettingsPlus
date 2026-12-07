@@ -119,6 +119,7 @@ SP.Locales.deDE = {
   PROFILE_NONE_SELECTED = "Wähle links ein Profil.",
   PROFILE_SAVED_AT = "Gespeichert: %s",
   PROFILE_MATCHES = "In Verwendung: entspricht deinen jetzigen Einstellungen.",
+  PROFILE_SAME = "Gleich wie deine aktuellen Einstellungen, aber nicht das Profil in Benutzung.",
   PROFILE_DIFFERS = "%d Einstellung(en) weichen von deinen jetzigen ab.",
   PROFILE_COUNT = "Einstellungen im Profil: %d (normaler und Schlachtzugssatz)",
   PROFILE_NOTE = "Ein Profil enthält jede Einstellung, die Settings+ ändern kann, im normalen und im Schlachtzugssatz, und gilt für alle Charaktere des Accounts. „Profil verwenden“ überträgt alle auf einmal ins Spiel. Ein Profil ändert deinen Schnappschuss nie, daher bringt dich „Zum Schnappschuss zurück“ immer zurück.",

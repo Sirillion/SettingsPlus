@@ -119,6 +119,7 @@ SP.Locales.koKR = {
   PROFILE_NONE_SELECTED = "왼쪽에서 프로필을 선택하세요.",
   PROFILE_SAVED_AT = "저장: %s",
   PROFILE_MATCHES = "사용 중: 지금 설정과 같습니다.",
+  PROFILE_SAME = "지금 설정과 같지만 사용 중인 프로필은 아닙니다.",
   PROFILE_DIFFERS = "지금 설정과 다른 항목: %d개",
   PROFILE_COUNT = "프로필의 설정: %d개 (일반 및 공격대 설정)",
   PROFILE_NOTE = "프로필에는 Settings+가 바꿀 수 있는 모든 설정이 일반 설정과 공격대 설정 모두 담기며, 계정의 모든 캐릭터에 적용됩니다. '프로필 사용'은 모든 설정을 한 번에 게임에 적용합니다. 프로필은 스냅샷을 절대 바꾸지 않으므로 '스냅샷으로 되돌리기'로 언제든 돌아갈 수 있습니다.",

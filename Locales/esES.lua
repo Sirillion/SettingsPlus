@@ -119,6 +119,7 @@ SP.Locales.esES = {
   PROFILE_NONE_SELECTED = "Elige un perfil a la izquierda.",
   PROFILE_SAVED_AT = "Guardado: %s",
   PROFILE_MATCHES = "En uso: coincide con tus ajustes actuales.",
+  PROFILE_SAME = "Igual que tus ajustes actuales, pero no es el perfil en uso.",
   PROFILE_DIFFERS = "%d ajuste(s) difieren de los tuyos actuales.",
   PROFILE_COUNT = "Ajustes en el perfil: %d (normales y de banda)",
   PROFILE_NOTE = "Un perfil contiene cada ajuste que Settings+ puede cambiar, tanto normales como de banda, y vale para todos los personajes de la cuenta. «Usar perfil» los aplica todos a la vez. Un perfil nunca cambia tu instantánea, así que «Volver a la instantánea» siempre te devuelve atrás.",

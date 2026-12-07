@@ -119,6 +119,7 @@ SP.Locales.itIT = {
   PROFILE_NONE_SELECTED = "Scegli un profilo a sinistra.",
   PROFILE_SAVED_AT = "Salvato: %s",
   PROFILE_MATCHES = "In uso: corrisponde alle tue impostazioni attuali.",
+  PROFILE_SAME = "Uguale alle tue impostazioni attuali, ma non è il profilo in uso.",
   PROFILE_DIFFERS = "%d impostazione/i diverse dalle tue attuali.",
   PROFILE_COUNT = "Impostazioni nel profilo: %d (gruppo normale e incursioni)",
   PROFILE_NOTE = "Un profilo contiene ogni impostazione che Settings+ può cambiare, sia nel gruppo normale sia in quello per le incursioni, e vale per tutti i personaggi dell'account. «Usa profilo» le applica tutte insieme. Un profilo non cambia mai la tua istantanea, quindi «Torna all'istantanea» ti riporta sempre indietro.",

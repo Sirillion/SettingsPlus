@@ -119,6 +119,7 @@ SP.Locales.zhCN = {
   PROFILE_NONE_SELECTED = "请在左侧选择一个方案。",
   PROFILE_SAVED_AT = "保存于：%s",
   PROFILE_MATCHES = "使用中：与当前设置一致。",
+  PROFILE_SAME = "与你当前的设置相同，但不是正在使用的配置。",
   PROFILE_DIFFERS = "有 %d 项设置与当前不同。",
   PROFILE_COUNT = "方案中的设置：%d 项（常规和团队设置）",
   PROFILE_NOTE = "配置方案包含 Settings+ 能更改的每项设置，常规和团队设置都在内，并适用于账号下的所有角色。“使用方案”会一次性应用全部设置。方案从不更改你的快照，因此“恢复到快照”始终能让你回到原样。",

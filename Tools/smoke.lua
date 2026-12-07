@@ -414,13 +414,20 @@ step("profiles: save, use, rename, overwrite, delete", function()
   assert(SP:GetProfile("Screenshots").cvars.farclip == "8000", "overwritten after asking")
   p:Rename("Screenshots", "Shots")
   assert(SP:GetProfile("Shots") and not SP:GetProfile("Screenshots") and p.selected == "Shots", "renamed")
+  assert(SP:ProfileInUse() == "Shots", "rename keeps the profile in use")
   p:SaveNew("Raid")
+  -- Two profiles with the same values: only the one last saved or used is in use.
+  assert(SP:ProfileDiffCount("Shots") == 0 and SP:ProfileInUse() == "Raid", "only the last saved is in use")
+  SP:ApplyProfile("Shots")
+  assert(SP:ProfileInUse() == "Shots", "using a profile makes it the one in use")
+  SP:ApplyProfile("Raid")
   p:Rename("Raid", "Shots")
   assert(SP:GetProfile("Raid"), "rename onto an existing name refused")
   assert(#SP:ProfileNames() == 2 and SP:ProfileNames()[1] == "Raid", "sorted")
   p.selected = "Raid"
   p.details.delete:Fire("OnClick")
   assert(not SP:GetProfile("Raid") and p.selected == "Shots", "deleted, next selected")
+  assert(SP:ProfileInUse() == nil, "deleting the profile in use leaves none in use")
   for i = 1, SP.MAX_PROFILES + 2 do SP:SaveProfile("P" .. i) end
   assert(#SP:ProfileNames() == SP.MAX_PROFILES, "capped")
   for _, n in ipairs(SP:ProfileNames()) do SP:DeleteProfile(n) end

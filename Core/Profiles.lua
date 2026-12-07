@@ -2,6 +2,8 @@
 -- kept for the whole account. The player saves the settings as they are now under a name and
 -- puts them back with one click. The snapshot is not a profile and is never touched here.
 --   SP.db.profiles = { [name] = { time = "2026-12-06 14:05", version = "0.15.0", cvars = { [cvar] = "value" } } }
+--   SP.db.profileInUse = the name of the profile last used or saved. Two profiles can hold the
+--   same values, so "in use" is this one profile, and only while it still matches.
 local _, SP = ...
 
 SP.MAX_PROFILES = 16
@@ -48,6 +50,12 @@ function SP:ProfileDiffCount(name)
   return n
 end
 
+-- The profile in use: the one last used or saved, while every value in it still matches. nil if none.
+function SP:ProfileInUse()
+  local name = self.db.profileInUse
+  if name and self:GetProfile(name) and self:ProfileDiffCount(name) == 0 then return name end
+end
+
 -- Saves the settings as they are now. A new name needs room (MAX_PROFILES); an existing one is
 -- only written over when overwrite is set. Returns the name kept, or nil and the reason.
 function SP:SaveProfile(name, overwrite)
@@ -65,6 +73,7 @@ function SP:SaveProfile(name, overwrite)
     end
   end
   profiles[name] = { time = date("%Y-%m-%d %H:%M"), version = self.version, cvars = cvars }
+  self.db.profileInUse = name
   self:Print(self.L.MSG_PROFILE_SAVED, name, n)
   self:Fire("PROFILES_CHANGED")
   return name
@@ -86,8 +95,10 @@ function SP:ApplyProfile(name)
       n = n + 1
     end
   end
+  self.db.profileInUse = name
   self:Print(self.L.MSG_PROFILE_APPLIED, name, n)
   self:Fire("VALUE_CHANGED")
+  self:Fire("PROFILES_CHANGED")
   return n
 end
 
@@ -100,6 +111,7 @@ function SP:RenameProfile(old, new)
   if new == old then return new end
   if profiles[new] then return nil, "exists" end
   profiles[new], profiles[old] = profiles[old], nil
+  if self.db.profileInUse == old then self.db.profileInUse = new end
   self:Fire("PROFILES_CHANGED")
   return new
 end
@@ -108,6 +120,7 @@ function SP:DeleteProfile(name)
   local profiles = list()
   if not profiles[name] then return false end
   profiles[name] = nil
+  if self.db.profileInUse == name then self.db.profileInUse = nil end
   self:Print(self.L.MSG_PROFILE_DELETED, name)
   self:Fire("PROFILES_CHANGED")
   return true

@@ -119,6 +119,7 @@ SP.Locales.frFR = {
   PROFILE_NONE_SELECTED = "Choisissez un profil à gauche.",
   PROFILE_SAVED_AT = "Enregistré : %s",
   PROFILE_MATCHES = "En cours : il correspond à vos réglages actuels.",
+  PROFILE_SAME = "Identique à vos réglages actuels, mais ce n'est pas le profil utilisé.",
   PROFILE_DIFFERS = "%d réglage(s) diffèrent des vôtres actuellement.",
   PROFILE_COUNT = "Réglages dans le profil : %d (normaux et raid)",
   PROFILE_NOTE = "Un profil contient chaque réglage que Settings+ peut modifier, pour les réglages normaux comme pour le raid, et vaut pour tous les personnages du compte. « Utiliser le profil » les applique tous d'un coup. Un profil ne modifie jamais votre instantané : « Revenir à l'instantané » vous ramène toujours en arrière.",

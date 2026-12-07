@@ -258,13 +258,14 @@ function SP.CreateProfilesPanel(parent)
   p.icon = nil -- set by the window: the Profiles tab's icon
   function p:Refresh()
     local names = SP:ProfileNames()
+    local inUse = SP:ProfileInUse()
     if self.selected and not SP:GetProfile(self.selected) then self.selected = nil end
     if not self.selected then self.selected = names[1] end
     for i, name in ipairs(names) do
       local r = row(i)
       r.name = name
       r.label:SetText(name)
-      r.tag:SetText(SP:ProfileDiffCount(name) == 0 and L.PROFILE_IN_USE_TAG or "")
+      r.tag:SetText(name == inUse and L.PROFILE_IN_USE_TAG or "")
       r.sel:SetShown(name == self.selected)
       r:Show()
     end
@@ -282,15 +283,19 @@ function SP.CreateProfilesPanel(parent)
     local total = 0
     for _ in pairs(prof.cvars or {}) do total = total + 1 end
     local diff = SP:ProfileDiffCount(self.selected)
-    if diff == 0 then
+    if self.selected == inUse then
       d.status:SetText(L.PROFILE_MATCHES)
       d.status:SetTextColor(0.25, 1, 0.25)
+    elseif diff == 0 then
+      -- Same values as now, but another profile (or none) is the one in use.
+      d.status:SetText(L.PROFILE_SAME)
+      d.status:SetTextColor(1, 1, 1)
     else
       d.status:SetText(L.PROFILE_DIFFERS:format(diff))
       d.status:SetTextColor(1, 0.82, 0)
     end
     d.count:SetText(L.PROFILE_COUNT:format(total))
-    d.use:SetEnabled(diff > 0)
+    d.use:SetEnabled(self.selected ~= inUse)
   end
 
   SP:On("PROFILES_CHANGED", function() if p:IsShown() then p:Refresh() end end)
