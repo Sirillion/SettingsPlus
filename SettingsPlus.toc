@@ -1,0 +1,38 @@
+## Interface: 16001
+## Title: Settings+
+## Notes: Graphics, camera and sound settings past the in-game limits, step by step, with explanations.
+## Author: Sirillion
+## Version: 0.17.0
+## SavedVariables: SettingsPlusDB
+## IconTexture: Interface\Icons\inv_tinkermodule_yellow
+
+Core\Init.lua
+
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ptBR.lua
+Locales\itIT.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+
+Data\Settings.lua
+
+Core\Apply.lua
+Core\Dump.lua
+Core\Probe.lua
+Core\Watch.lua
+Core\ZoomTest.lua
+Core\Snapshot.lua
+Core\Profiles.lua
+
+UI\Style.lua
+UI\Profiles.lua
+UI\Window.lua
+UI\Welcome.lua
+UI\Minimap.lua
+
+Core\Slash.lua
