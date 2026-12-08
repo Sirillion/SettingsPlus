@@ -224,6 +224,39 @@ step("select farclip", function()
   list:Select("farclip")
   assert(SettingsPlusFrame.details.setting.cvar == "farclip")
 end)
+step("every setting's data holds together", function()
+  local seen = {}
+  for _, s in ipairs(SP.Settings) do
+    local c = s.cvar
+    assert(not seen[c:lower()], c .. ": twice") seen[c:lower()] = true
+    if s.raid then assert(not seen[s.raid:lower()], s.raid .. ": twice") seen[s.raid:lower()] = true end
+    assert(SP.GroupTab[s.group], c .. ": unknown group")
+    assert(s.min and s.max and s.min <= s.max and s.step and s.step > 0, c .. ": range")
+    assert(s.rec and s.rec >= s.min and s.rec <= s.max, c .. ": recommended outside the range")
+    if s.kind == "toggle" then assert(s.min == 0 and s.max == 1 and s.maxBy == "game", c .. ": toggle") end
+    if s.values then
+      assert(s.values[1] == s.min and s.values[#s.values] == s.max, c .. ": values and range")
+      local found for _, v in ipairs(s.values) do if v == s.rec then found = true end end
+      assert(found, c .. ": recommended not one of the values")
+    end
+    if s.maxBy == "addon" then assert(s.tested and s.tested >= s.min and s.tested <= s.max, c .. ": tested") end
+    assert(type(SP.L["D_" .. c]) == "string" and SP.L["D_" .. c] ~= "D_" .. c, c .. ": no description")
+  end
+  assert(SP.L.G_AO ~= "G_AO" and SP.L.GN_ao ~= "GN_ao", "Ambient Occlusion Tuning texts")
+end)
+step("a setting added later joins the snapshot, and Revert puts it back", function()
+  cvars.specular, cvars.assaoRadius = "1", "1.85"
+  SP.db.snapshot.cvars.specular, SP.db.snapshot.cvars.assaoRadius = nil, nil
+  SP:FillSnapshot()
+  assert(SP.db.snapshot.cvars.specular == "1" and SP.db.snapshot.cvars.assaoRadius == "1.85", "filled from the value now")
+  SP:SetValue(SP.SettingByCVar.specular, 0.5, true)
+  SP:SetValue(SP.SettingByCVar.assaoRadius, 3, true)
+  assert(tonumber(cvars.specular) == 0.5 and tonumber(cvars.assaoRadius) == 3, "changed")
+  SP:FillSnapshot()
+  assert(SP.db.snapshot.cvars.specular == "1", "a later fill never touches it")
+  SP:RestoreSnapshot()
+  assert(cvars.specular == "1" and cvars.assaoRadius == "1.85", "reverted")
+end)
 step("quality or performance tooltip", function()
   local expect = {
     farclip = "higher", lodObjectCullSize = "lower", lodObjectMinSize = "lower", dynamicLod = "lower",

@@ -54,12 +54,12 @@ end
 
 -- Position of the value in s.values nearest to v.
 -- Which way gives quality: "higher" (higher or on gives more quality, lower or off more
--- performance), "lower" (the other way round), "taste" (neither) or "file" (only the saved
--- screenshots). See `effect` in Data\Settings.lua.
+-- performance), "lower" (the other way round), "taste" (neither), "file" (only the saved
+-- screenshots) or "unknown" (not known yet). See `effect` in Data\Settings.lua.
 local GROUP_EFFECT = { camera = "taste", cameraCollision = "taste", soundDetails = "taste", screenshot = "file" }
 function SP:EffectOf(s)
   local e = s.effect or GROUP_EFFECT[s.group]
-  if e == "taste" or e == "file" then return e end
+  if e == "taste" or e == "file" or e == "unknown" then return e end
   if e == "reverse" then return s.lowerIsMore and "higher" or "lower" end
   return s.lowerIsMore and "lower" or "higher"
 end

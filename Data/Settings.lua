@@ -35,7 +35,8 @@
 --   caution  show the W_<cvar> warning above the buttons (a known side effect on some hardware).
 --   effect   which way gives quality (the details panel's quality/performance tooltip, SP:EffectOf):
 --            "reverse" lower (or off) gives more quality, though lowerIsMore is not set;
---            "taste" no effect on quality or performance; "file" only the saved screenshots.
+--            "taste" no effect on quality or performance; "file" only the saved screenshots;
+--            "unknown" which way gives quality is not known yet.
 --            Without it: higher (or on) gives more quality, lower more performance; lowerIsMore
 --            turns that round. Camera, Screenshots and Music and Small Sounds have their own.
 --   icon     its own icon in the details panel (a file in Interface\Icons); else the group's icon.
@@ -59,6 +60,7 @@ SP.Groups = {
   { key = "shadow", label = "G_SHADOW", tab = "graphics" },
   { key = "water", label = "G_WATER", tab = "graphics" },
   { key = "effects", label = "G_EFFECTS", tab = "graphics" },
+  { key = "ao", label = "G_AO", tab = "graphics" },
   { key = "screenshot", label = "G_SCREENSHOT", tab = "graphics" },
   { key = "camera", label = "G_CAMERA_ZOOM", tab = "camera" },
   { key = "cameraCollision", label = "G_CAMERA_COLLISION", tab = "camera" },
@@ -279,6 +281,75 @@ SP.Settings = {
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
   { cvar = "Sound_EnableErrorSpeech", icon = "ability_warrior_battleshout", menu = "ERRORSPEECH", gameMin = 0, gameMax = 1, group = "soundDetails", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+
+  ------------------------------------------------------------------------
+  -- Added in 0.18.0, from a comparison with another addon's list. Every CVar and its default
+  -- were checked against this client's own dump (/splus dump, client 1.60.1); ranges come from
+  -- the client's own help text where it gives one, else they start at the default and only go
+  -- up (nothing below what the CVar normally takes). None is in the game's own menus as an
+  -- option; whether a quality preset writes them is not measured yet (menuUnchecked). No visible
+  -- effect seen in game yet (unconfirmed). Recommended is the default until tested.
+  ------------------------------------------------------------------------
+  -- Not probed: the client takes any value (entityLodOffset, TerrainLodDiv: /splus probe "open").
+  -- Which way gives more detail is not known, so they only go up from the default.
+  { cvar = "entityLodOffset", menuUnchecked = true, unconfirmed = true, effect = "unknown", group = "view", kind = "range",
+    min = 10, max = 50, maxBy = "addon", tested = 10, step = 1, rec = 10 },
+  { cvar = "TerrainLodDiv", raid = "RAIDTerrainLodDiv", menuUnchecked = true, unconfirmed = true, effect = "unknown",
+    group = "view", kind = "range", min = 768, max = 2048, values = { 768, 1024, 1536, 2048 }, maxBy = "addon",
+    tested = 768, step = 1, rec = 768 },
+  -- Streaming: how far ahead objects and terrain are loaded (memory, not frame rate).
+  { cvar = "preloadStreamingDistObject", menuUnchecked = true, unconfirmed = true, group = "view", kind = "range",
+    min = 64, max = 256, maxBy = "addon", tested = 64, step = 16, rec = 64 },
+  { cvar = "preloadStreamingDistTerrain", menuUnchecked = true, unconfirmed = true, group = "view", kind = "range",
+    min = 256, max = 1024, maxBy = "addon", tested = 256, step = 64, rec = 256 },
+  -- Shine. specular: the client's help text gives 0 to 1.
+  { cvar = "specular", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "shadow", kind = "range",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 0.05, rec = 1 },
+  { cvar = "componentSpecular", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "shadow", kind = "toggle",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  { cvar = "componentEmissive", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "shadow", kind = "toggle",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  -- Air and water.
+  { cvar = "particulatesEnabled", raid = "RAIDParticulatesEnabled", menuUnchecked = true, unconfirmed = true,
+    gameMin = 0, gameMax = 1, group = "water", kind = "toggle", min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  { cvar = "volumeFogInterior", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "water", kind = "toggle",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  -- On: reflections drawn at a lower resolution (by its name; not confirmed).
+  { cvar = "reflectionDownscale", effect = "reverse", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1,
+    group = "water", kind = "toggle", min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 0 },
+  -- Effects.
+  { cvar = "animFrameSkipLOD", effect = "reverse", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1,
+    group = "effects", kind = "toggle", min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 0 },
+  { cvar = "showfootprintparticles", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "effects", kind = "toggle",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  { cvar = "DepthBasedOpacity", raid = "RAIDDepthBasedOpacity", menuUnchecked = true, unconfirmed = true,
+    gameMin = 0, gameMax = 1, group = "effects", kind = "toggle", min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  { cvar = "ffxDeath", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1, group = "effects", kind = "toggle",
+    min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
+  -- Ambient occlusion fine-tuning (Intel's ASSAO). Game Min/Max: the range the client's help text
+  -- gives. Which SSAO levels use ASSAO is not known. The default stays Recommended.
+  { cvar = "assaoRadius", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0.01, gameMax = 100000,
+    group = "ao", kind = "range", min = 0.5, max = 4, maxBy = "addon", tested = 1.85, step = 0.05, rec = 1.85 },
+  { cvar = "assaoShadowMult", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 5,
+    group = "ao", kind = "range", min = 0, max = 5, maxBy = "game", tested = 5, step = 0.05, rec = 1.1 },
+  { cvar = "assaoShadowPower", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0.5, gameMax = 5,
+    group = "ao", kind = "range", min = 0.5, max = 5, maxBy = "game", tested = 5, step = 0.05, rec = 1.34 },
+  { cvar = "assaoSharpness", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1,
+    group = "ao", kind = "range", min = 0, max = 1, maxBy = "game", tested = 1, step = 0.01, rec = 0.98 },
+  { cvar = "assaoBlurPassCount", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 6,
+    group = "ao", kind = "level", min = 0, max = 6, maxBy = "game", tested = 6, step = 1, rec = 2 },
+  { cvar = "assaoDetailShadowStrength", effect = "taste", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 5,
+    group = "ao", kind = "range", min = 0, max = 5, maxBy = "game", tested = 5, step = 0.05, rec = 0 },
+  -- The help text gives 0 to 0.2, yet the default is 0.4: no Game Min/Max, and up to 0.6 only.
+  { cvar = "assaoHorizonAngleThresh", effect = "taste", menuUnchecked = true, unconfirmed = true,
+    group = "ao", kind = "range", min = 0, max = 0.6, maxBy = "addon", tested = 0.4, step = 0.02, rec = 0.4 },
+  { cvar = "assaoAdaptiveQualityLimit", menuUnchecked = true, unconfirmed = true, gameMin = 0, gameMax = 1,
+    group = "ao", kind = "range", min = 0, max = 1, maxBy = "game", tested = 1, step = 0.05, rec = 0.45 },
+  -- Fade distances: the help text gives 0 and no upper end.
+  { cvar = "assaoFadeOutFrom", menuUnchecked = true, unconfirmed = true, gameMin = 0,
+    group = "ao", kind = "range", min = 0, max = 500, maxBy = "addon", tested = 50, step = 10, rec = 50 },
+  { cvar = "assaoFadeOutTo", menuUnchecked = true, unconfirmed = true, gameMin = 0,
+    group = "ao", kind = "range", min = 50, max = 1000, maxBy = "addon", tested = 300, step = 25, rec = 300 },
 }
 
 SP.GroupTab = {}

@@ -24,6 +24,7 @@ local GROUP_ICON = {
   shadow = "Spell_Shadow_Twilight",
   water = "Spell_Frost_SummonWaterElemental",
   effects = "Spell_Holy_MagicalSentry",
+  ao = { "Spell_Shadow_SealOfKings", "Spell_Shadow_Twilight" },
   camera = { "inv_jewelcrafting_815_focusinglens", "Ability_Hunter_EagleEye" },
   cameraCollision = CAMERA_ICONS,
   screenshot = CAMERA_ICONS,
@@ -895,6 +896,7 @@ local function createDetails(parent)
       local effect = SP:EffectOf(s)
       local toggle = s.kind == "toggle"
       self.quality.text = SP.L[(effect == "taste" and "QP_TASTE") or (effect == "file" and "QP_FILE")
+        or (effect == "unknown" and "QP_UNKNOWN")
         or (effect == "higher" and (toggle and "QP_ON" or "QP_HIGHER")) or (toggle and "QP_OFF" or "QP_LOWER")]
     end
     self.dev.notes = s and devNotes(s)
@@ -917,10 +919,14 @@ local function createDetails(parent)
     self.cvarLine:SetPoint("TOPLEFT", showSub and self.sub or self.name, "BOTTOMLEFT", 0, -3)
     self.cvarLine:SetText(L.TIP_CVAR:format(SP:CVarFor(s) or s.cvar))
     if s.caution then self.caution:SetText(L["W_" .. s.cvar]) end
-    local extraKey = "X_" .. s.cvar
-    local extra = L[extraKey]
-    self.extra:SetText(extra ~= extraKey and extra or "")
-    self.extra:SetShown(extra ~= extraKey)
+    -- The extra information: the setting's own (X_<cvar>), then a note for its whole group
+    -- (GN_<group>), if there is one.
+    local extras = {}
+    for _, key in ipairs({ "X_" .. s.cvar, "GN_" .. s.group }) do
+      if L[key] ~= key then extras[#extras + 1] = L[key] end
+    end
+    self.extra:SetText(table.concat(extras, " "))
+    self.extra:SetShown(#extras > 0)
 
     -- "Value:" a blank line under the game menu line of the setting with the longest text, so
     -- the slider and the values stay in the same place whichever setting is shown.

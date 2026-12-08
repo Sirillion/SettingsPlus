@@ -2,14 +2,14 @@
 
 **More graphics, camera and sound settings for WoW Forever. You can go past the in-game menus one step at a time, and each setting explains what it does.**
 
-The game's own options stop at a fixed limit, and many settings are not in the menus at all. Settings+ gathers 73 of them in one window. For each setting you can see what it does and the values the game's menu uses. You also see the console default, how far Settings+ goes and what we recommend for a strong PC. Change a value with a slider or with `-` and `+`. The change is live at once, so you can see the result before you keep it.
+The game's own options stop at a fixed limit, and many settings are not in the menus at all. Settings+ gathers 97 of them in one window. For each setting you can see what it does and the values the game's menu uses. You also see the console default, how far Settings+ goes and what we recommend for a strong PC. Change a value with a slider or with `-` and `+`. The change is live at once, so you can see the result before you keep it.
 
 ![The Settings+ window](docs/screenshots/window.png)
 
 ## Features
 
-- **73 settings in three tabs.**
-  - **Graphics:** View Distance, Ground Clutter, Shadows and Light, Water, Weather and Sky, Effects and Textures, Screenshots.
+- **97 settings in three tabs.**
+  - **Graphics:** View Distance, Ground Clutter, Shadows and Light, Water, Weather and Sky, Effects and Textures, Ambient Occlusion Tuning, Screenshots.
   - **Camera:** Zoom and Distance, Collision.
   - **Sound:** Quality and Performance, Space and Effects, Music and Small Sounds.
 - **Every setting is explained.** You see what it does, how it looks and what it costs. Where it helps, there is also a tip or a known side effect.
