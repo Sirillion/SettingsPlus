@@ -2,7 +2,7 @@
 ## Title: Settings+
 ## Notes: Graphics, camera and sound settings past the in-game limits, step by step, with explanations.
 ## Author: Sirillion
-## Version: 0.17.3
+## Version: 0.17.4
 ## SavedVariables: SettingsPlusDB
 ## IconTexture: Interface\Icons\inv_tinkermodule_yellow
 

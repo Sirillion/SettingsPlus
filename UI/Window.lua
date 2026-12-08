@@ -275,9 +275,16 @@ local function showLevel(tex, level, up)
   tex:Show()
 end
 -- The same arrow inside a line of text (before Console Default and Snapshot Value), or nothing.
-local function levelIcon(level)
+-- yOff moves it down to sit level with the letters.
+local MARK_W, MARK_H = 10, 12
+local function levelIcon(level, yOff)
   if not S.HasAtlas(LEVEL_ATLAS[level]) then return "" end
-  return "|A:" .. LEVEL_ATLAS[level] .. ":12:10|a "
+  return ("|A:%s:%d:%d:0:%d|a "):format(LEVEL_ATLAS[level], MARK_H, MARK_W, yOff or 0)
+end
+-- Empty room as wide as levelIcon, so a line under an arrowed line starts where its text does.
+local function levelIndent()
+  if not S.HasAtlas(LEVEL_ATLAS[1]) then return "" end
+  return ("|TInterface\\Common\\spacer:%d:%d|t "):format(MARK_H, MARK_W)
 end
 
 local function buildEntry(f)
@@ -638,12 +645,13 @@ local function createDetails(parent)
   end)
   d.valueText:SetPoint("LEFT", d.slider.frame, "RIGHT", 6, 0)
 
-  -- Marks under the slider's track: a green arrow at the console default, a yellow one at the
-  -- snapshot value (the list's level arrows). The same arrows stand before those two values.
+  -- Marks at the slider's track: a green arrow above it, pointing down, at the console default;
+  -- a yellow one under it at the snapshot value (the list's level arrows). The same arrows stand
+  -- before those two values.
   d.markDefault = d.slider.frame:CreateTexture(nil, "OVERLAY")
-  d.markDefault:SetSize(11, 13)
-  d.markSnap = d.slider.frame:CreateTexture(nil, "OVERLAY", nil, 1)
-  d.markSnap:SetSize(11, 13)
+  d.markDefault:SetSize(MARK_W, MARK_H)
+  d.markSnap = d.slider.frame:CreateTexture(nil, "OVERLAY")
+  d.markSnap:SetSize(MARK_W, MARK_H)
   function d:PlaceMarks()
     local s = self.setting
     local name = s and SP:CVarFor(s)
@@ -657,20 +665,18 @@ local function createDetails(parent)
       xd = x(SP:GetDefault(s))
       xs = x(SP:ToNumber(s, SP:SnapshotValue(name)))
     end
-    -- At the same place, side by side (default on the left) so both show.
-    if xd and xs and math.abs(xd - xs) < 9 then
-      local mid = (xd + xs) / 2
-      xd, xs = mid - 5, mid + 5
-    end
-    for tex, pos in pairs({ [self.markDefault] = { xd, 1 }, [self.markSnap] = { xs, 2 } }) do
-      if pos[1] then
-        showLevel(tex, pos[2], true)
-        tex:ClearAllPoints()
-        tex:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos[1], -1)
+    local function place(tex, pos, level, above)
+      if not pos then tex:Hide() return end
+      showLevel(tex, level, not above)
+      tex:ClearAllPoints()
+      if above then
+        tex:SetPoint("BOTTOM", self.slider.track, "TOPLEFT", pos, 1)
       else
-        tex:Hide()
+        tex:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos, -1)
       end
     end
+    place(self.markDefault, xd, 1, true)
+    place(self.markSnap, xs, 2, false)
   end
 
   d.warning = d:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
@@ -890,8 +896,8 @@ local function createDetails(parent)
       L.TIP_GAME_MIN:format(menuValue(s.gameMin)),
       L.TIP_GAME_MAX:format(menuValue(s.gameMax)),
       "", -- a blank line; the current value shows next to the slider
-      levelIcon(2) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
-      ((s.maxBy == "client" and L.TIP_SPLUS_MAX_CLIENT) or (s.maxBy == "game" and L.TIP_SPLUS_MAX_GAME)
+      levelIcon(2, -2) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
+      levelIndent() .. ((s.maxBy == "client" and L.TIP_SPLUS_MAX_CLIENT) or (s.maxBy == "game" and L.TIP_SPLUS_MAX_GAME)
         or L.TIP_SPLUS_MAX_ADDON):format(valueText(s, s.max)),
     }
     if s.lowerIsMore then first[#first + 1] = "|cff99ccff" .. L.TIP_LOWER_MORE .. "|r" end
