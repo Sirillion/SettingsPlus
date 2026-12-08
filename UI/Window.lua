@@ -281,6 +281,21 @@ local function levelIcon(level, yOff)
   if not S.HasAtlas(LEVEL_ATLAS[level]) then return "" end
   return ("|A:%s:%d:%d:0:%d|a "):format(LEVEL_ATLAS[level], MARK_H, MARK_W, yOff or 0)
 end
+-- The arrow as text, alone (for the marks at the slider). Pointing down: the atlas's own file
+-- with its top and bottom swapped. nil when the client cannot draw it so.
+local function levelMarkup(level, down)
+  local atlas = LEVEL_ATLAS[level]
+  if not S.HasAtlas(atlas) then return nil end
+  if not down then return ("|A:%s:%d:%d|a"):format(atlas, MARK_H, MARK_W) end
+  local info = C_Texture.GetAtlasInfo(atlas)
+  local file = info.file or info.filename
+  local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+  if not (file and l and r and t and b and info.width and info.height) or r <= l or b <= t then return nil end
+  local fw, fh = info.width / (r - l), info.height / (b - t)
+  local function px(v) return math.floor(v + 0.5) end
+  return ("|T%s:%d:%d:0:0:%d:%d:%d:%d:%d:%d|t"):format(tostring(file), MARK_H, MARK_W, px(fw), px(fh),
+    px(l * fw), px(r * fw), px(b * fh), px(t * fh))
+end
 -- Empty room as wide as levelIcon, so a line under an arrowed line starts where its text does.
 local function levelIndent()
   if not S.HasAtlas(LEVEL_ATLAS[1]) then return "" end
@@ -645,13 +660,21 @@ local function createDetails(parent)
   end)
   d.valueText:SetPoint("LEFT", d.slider.frame, "RIGHT", 6, 0)
 
-  -- Marks at the slider's track: a green arrow above it, pointing down, at the console default;
-  -- a yellow one under it at the snapshot value (the list's level arrows). The same arrows stand
-  -- before those two values.
-  d.markDefault = d.slider.frame:CreateTexture(nil, "OVERLAY")
-  d.markDefault:SetSize(MARK_W, MARK_H)
-  d.markSnap = d.slider.frame:CreateTexture(nil, "OVERLAY")
-  d.markSnap:SetSize(MARK_W, MARK_H)
+  -- Marks at the slider's track, drawn as the arrows before Console Default and Snapshot Value
+  -- (text, so they look the same): above it, pointing down, green at the console default and
+  -- orange at the recommended value; under it, yellow at the snapshot value. Above, two at the
+  -- same place stand side by side, default on the left.
+  local function newMark()
+    local m = CreateFrame("Frame", nil, d.slider.frame)
+    m:SetSize(MARK_W, MARK_H)
+    m.text = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall2")
+    m.text:SetPoint("CENTER")
+    m.tex = m:CreateTexture(nil, "OVERLAY") -- only when the arrow cannot be drawn as text
+    m.tex:SetAllPoints()
+    m:Hide()
+    return m
+  end
+  d.markDefault, d.markRec, d.markSnap = newMark(), newMark(), newMark()
   function d:PlaceMarks()
     local s = self.setting
     local name = s and SP:CVarFor(s)
@@ -660,22 +683,31 @@ local function createDetails(parent)
       if s.values then v = SP:ValueIndex(s, v) end
       return self.slider:OffsetOf(v)
     end
-    local xd, xs
+    local xd, xr, xs
     if name and self.slider.frame:IsShown() then
       xd = x(SP:GetDefault(s))
+      xr = x(s.rec)
       xs = x(SP:ToNumber(s, SP:SnapshotValue(name)))
     end
-    local function place(tex, pos, level, above)
-      if not pos then tex:Hide() return end
-      showLevel(tex, level, not above)
-      tex:ClearAllPoints()
+    if xd and xr and math.abs(xd - xr) < MARK_W + 2 then
+      local mid = (xd + xr) / 2
+      xd, xr = mid - MARK_W / 2 - 1, mid + MARK_W / 2 + 1
+    end
+    local function place(m, pos, level, above)
+      if not pos then m:Hide() return end
+      local markup = levelMarkup(level, above)
+      m.text:SetText(markup or "")
+      if markup then m.tex:Hide() else showLevel(m.tex, level, not above) end
+      m:ClearAllPoints()
       if above then
-        tex:SetPoint("BOTTOM", self.slider.track, "TOPLEFT", pos, 1)
+        m:SetPoint("BOTTOM", self.slider.track, "TOPLEFT", pos, 1)
       else
-        tex:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos, -1)
+        m:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos, -1)
       end
+      m:Show()
     end
     place(self.markDefault, xd, 1, true)
+    place(self.markRec, xr, 3, true)
     place(self.markSnap, xs, 2, false)
   end
 

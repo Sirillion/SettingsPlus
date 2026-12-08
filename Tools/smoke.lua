@@ -248,6 +248,17 @@ step("marks under the slider: console default and snapshot", function()
   runTimers()
   assert(d.markDefault:IsShown(), "default mark")
   assert(d.markSnap:IsShown() == (SP:SnapshotValue("farclip") ~= nil), "snapshot mark only with a snapshot")
+  assert(d.markRec:IsShown(), "recommended mark")
+  -- With the atlas known, the marks are text: up as the atlas, down as its file turned over.
+  local getInfo = C_Texture.GetAtlasInfo
+  C_Texture.GetAtlasInfo = function() return { file = 1234, width = 10, height = 12,
+    leftTexCoord = 0.5, rightTexCoord = 0.75, topTexCoord = 0.25, bottomTexCoord = 0.5 } end
+  d:PlaceMarks()
+  assert(d.markDefault.text:GetText() == "|T1234:12:10:0:0:40:48:20:30:24:12|t", d.markDefault.text:GetText())
+  assert(d.markRec.text:GetText():find("^|T1234:"), "recommended points down")
+  assert(SP:SnapshotValue("farclip") == nil or d.markSnap.text:GetText() == "|A:Professions-Icon-Skill-Medium:12:10|a")
+  C_Texture.GetAtlasInfo = getInfo
+  d:PlaceMarks()
   -- Along the track: the lowest value at the left end, the highest at the right.
   local track = d.slider.track
   local thumbW = 20
