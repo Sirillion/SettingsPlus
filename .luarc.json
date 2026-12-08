@@ -8,7 +8,8 @@
     "BackdropTemplateMixin", "Mixin", "CreateFrame", "UIParent", "UISpecialFrames", "GameTooltip",
     "DEFAULT_CHAT_FRAME", "SlashCmdList", "StaticPopup_Show", "StaticPopupDialogs", "YES", "NO",
     "C_CVar", "C_Console", "C_AddOns", "C_Texture", "C_Timer", "Enum",
-    "GetBuildInfo", "GetTime", "GetCameraZoom", "GetLocale", "InCombatLockdown", "strcmputf8i", "GetMouseFoci", "GetMouseFocus", "ACCEPT", "OKAY", "CANCEL", "hooksecurefunc", "tinsert", "wipe", "date",
+    "GetBuildInfo", "GetTime", "GetCameraZoom", "GetLocale", "InCombatLockdown", "strcmputf8i",
+      "GetPhysicalScreenSize", "GetMouseFoci", "GetMouseFocus", "ACCEPT", "OKAY", "CANCEL", "hooksecurefunc", "tinsert", "wipe", "date",
     "MinimalSliderWithSteppersMixin", "NORMAL_FONT_COLOR", "PlaySound", "SOUNDKIT",
     "CreateScrollBoxListLinearView", "ScrollUtil", "CreateDataProvider", "ScrollBoxConstants",
     "MenuUtil", "SetPortraitToTexture", "ButtonFrameTemplate_HidePortrait", "HideUIPanel", "ShowUIPanel", "Minimap", "GetCursorPosition", "GetFileIDFromPath"

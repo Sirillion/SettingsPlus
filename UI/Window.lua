@@ -693,6 +693,9 @@ local function createDetails(parent)
     m:Hide()
     return m
   end
+  -- How much lower the single green arrow is drawn where it meets the orange one: the green
+  -- atlas has more empty room under its arrow.
+  local DEFAULT_DROP = 3
   d.markDefault, d.markRec, d.markSnap = newMark(), newMark(), newMark()
   d.markDefault:SetFrameLevel(d.markRec:GetFrameLevel() + 2)
   function d:PlaceMarks()
@@ -709,20 +712,34 @@ local function createDetails(parent)
       xr = x(s.rec)
       xs = x(SP:ToNumber(s, SP:SnapshotValue(name)))
     end
-    local function place(m, pos, level, above)
+    -- On whole screen pixels, as text is drawn: a mark between two pixels comes out a pixel
+    -- narrower than the same arrow in the text.
+    local track = self.slider.track
+    local function onPixel(m, x, y)
+      local left, top = track:GetLeft(), track:GetTop()
+      local phys = GetPhysicalScreenSize and select(2, GetPhysicalScreenSize())
+      local scale = m:GetEffectiveScale()
+      if not (left and top and phys and phys > 0 and scale and scale > 0) then return x, y end
+      local unit = 768 / phys / scale -- one screen pixel, in the mark's units
+      local function snap(v) return math.floor(v / unit + 0.5) * unit end
+      return snap(left + x) - left, snap(top + y) - top
+    end
+    local function place(m, pos, level, above, down)
       if not pos then m:Hide() return end
       local markup = levelMarkup(level, above)
       m.text:SetText(markup or "")
       if markup then m.tex:Hide() else showLevel(m.tex, level, not above) end
+      local y = above and (1 + MARK_H - (down or 0)) or -((track:GetHeight() or 0) + 1)
+      local x
+      x, y = onPixel(m, pos - m:GetWidth() / 2, y)
       m:ClearAllPoints()
-      if above then
-        m:SetPoint("BOTTOM", self.slider.track, "TOPLEFT", pos, 1)
-      else
-        m:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos, -1)
-      end
+      m:SetPoint("TOPLEFT", track, "TOPLEFT", x, y)
       m:Show()
     end
-    place(self.markDefault, xd, 1, true)
+    -- Where the default meets the recommended mark, its single arrow is drawn lower, so the
+    -- two arrows end level at the bottom (the default in front).
+    local meet = xd and xr and math.abs(xd - xr) < 1
+    place(self.markDefault, xd, 1, true, meet and DEFAULT_DROP or 0)
     place(self.markRec, xr, 3, true)
     place(self.markSnap, xs, 2, false)
   end
