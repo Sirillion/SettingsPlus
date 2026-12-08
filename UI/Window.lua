@@ -274,32 +274,52 @@ local function showLevel(tex, level, up)
   if tex.SetRotation then tex:SetRotation(up and 0 or math.pi) end
   tex:Show()
 end
--- The same arrow inside a line of text (before Console Default and Snapshot Value), or nothing.
--- yOff moves it down to sit level with the letters.
-local MARK_W, MARK_H = 10, 12
-local function levelIcon(level, yOff)
-  if not S.HasAtlas(LEVEL_ATLAS[level]) then return "" end
-  return ("|A:%s:%d:%d:0:%d|a "):format(LEVEL_ATLAS[level], MARK_H, MARK_W, yOff or 0)
-end
--- The arrow as text, alone (for the marks at the slider). Pointing down: the atlas's own file
--- with its top and bottom swapped. nil when the client cannot draw it so.
-local function levelMarkup(level, down)
+-- The level arrows as text: the same markup for the marks at the slider and the arrows before
+-- the values, so they all come out alike. Drawn from the atlas's own file (|T), at its own
+-- shape, MARK_H high; pointing down with the file's top and bottom swapped. Where the client
+-- gives no file for the atlas: |A (up only), and nil for down.
+local MARK_H = 12
+local function atlasParts(level)
   local atlas = LEVEL_ATLAS[level]
   if not S.HasAtlas(atlas) then return nil end
-  if not down then return ("|A:%s:%d:%d|a"):format(atlas, MARK_H, MARK_W) end
   local info = C_Texture.GetAtlasInfo(atlas)
   local file = info.file or info.filename
   local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
-  if not (file and l and r and t and b and info.width and info.height) or r <= l or b <= t then return nil end
+  if not (file and l and r and t and b and info.width and info.height) or r <= l or b <= t or info.height <= 0 then
+    return atlas
+  end
+  return atlas, file, info, l, r, t, b
+end
+local function px(v) return math.floor(v + 0.5) end
+-- The width of an arrow MARK_H high.
+local function markWidth()
+  local _, file, info = atlasParts(1)
+  if not (file and info) then return 10 end
+  return math.max(1, px(MARK_H * info.width / info.height))
+end
+local function levelMarkup(level, down, yOff)
+  local atlas, file, info, l, r, t, b = atlasParts(level)
+  if not atlas then return nil end
+  local w = markWidth()
+  if not (file and info and l and r and t and b) then
+    if down then return nil end
+    return ("|A:%s:%d:%d:0:%d|a"):format(atlas, MARK_H, w, yOff or 0)
+  end
   local fw, fh = info.width / (r - l), info.height / (b - t)
-  local function px(v) return math.floor(v + 0.5) end
-  return ("|T%s:%d:%d:0:0:%d:%d:%d:%d:%d:%d|t"):format(tostring(file), MARK_H, MARK_W, px(fw), px(fh),
-    px(l * fw), px(r * fw), px(b * fh), px(t * fh))
+  local top, bottom = px(t * fh), px(b * fh)
+  if down then top, bottom = bottom, top end
+  return ("|T%s:%d:%d:0:%d:%d:%d:%d:%d:%d:%d|t"):format(tostring(file), MARK_H, w, yOff or 0, px(fw), px(fh),
+    px(l * fw), px(r * fw), top, bottom)
+end
+-- The arrow before a value in the text, or nothing. yOff moves it down to sit level with the letters.
+local function levelIcon(level, yOff)
+  local m = levelMarkup(level, false, yOff)
+  return m and (m .. " ") or ""
 end
 -- Empty room as wide as levelIcon, so a line under an arrowed line starts where its text does.
 local function levelIndent()
   if not S.HasAtlas(LEVEL_ATLAS[1]) then return "" end
-  return ("|TInterface\\Common\\spacer:%d:%d|t "):format(MARK_H, MARK_W)
+  return ("|TInterface\\Common\\spacer:%d:%d|t "):format(MARK_H, markWidth())
 end
 
 local function buildEntry(f)
@@ -660,13 +680,12 @@ local function createDetails(parent)
   end)
   d.valueText:SetPoint("LEFT", d.slider.frame, "RIGHT", 6, 0)
 
-  -- Marks at the slider's track, drawn as the arrows before Console Default and Snapshot Value
-  -- (text, so they look the same): above it, pointing down, green at the console default and
-  -- orange at the recommended value; under it, yellow at the snapshot value. Above, two at the
-  -- same place stand side by side, default on the left.
+  -- Marks at the slider's track, drawn as the arrows before the values (text, so they look the
+  -- same): above it, pointing down, green at the console default and orange at the recommended
+  -- value, the default in front where they meet; under it, yellow at the snapshot value.
   local function newMark()
     local m = CreateFrame("Frame", nil, d.slider.frame)
-    m:SetSize(MARK_W, MARK_H)
+    m:SetSize(markWidth(), MARK_H)
     m.text = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall2")
     m.text:SetPoint("CENTER")
     m.tex = m:CreateTexture(nil, "OVERLAY") -- only when the arrow cannot be drawn as text
@@ -675,6 +694,7 @@ local function createDetails(parent)
     return m
   end
   d.markDefault, d.markRec, d.markSnap = newMark(), newMark(), newMark()
+  d.markDefault:SetFrameLevel(d.markRec:GetFrameLevel() + 2)
   function d:PlaceMarks()
     local s = self.setting
     local name = s and SP:CVarFor(s)
@@ -688,10 +708,6 @@ local function createDetails(parent)
       xd = x(SP:GetDefault(s))
       xr = x(s.rec)
       xs = x(SP:ToNumber(s, SP:SnapshotValue(name)))
-    end
-    if xd and xr and math.abs(xd - xr) < MARK_W + 2 then
-      local mid = (xd + xr) / 2
-      xd, xr = mid - MARK_W / 2 - 1, mid + MARK_W / 2 + 1
     end
     local function place(m, pos, level, above)
       if not pos then m:Hide() return end
@@ -954,6 +970,7 @@ local function createDetails(parent)
       L.TIP_GAME_MAX:format(menuValue(s.gameMax)),
       "", -- a blank line; the current value shows next to the slider
       levelIcon(2, -4) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
+      levelIcon(3, -4) .. L.TIP_REC_VALUE:format(s.rec and valueText(s, s.rec) or "-"),
       levelIndent() .. ((s.maxBy == "client" and L.TIP_SPLUS_MAX_CLIENT) or (s.maxBy == "game" and L.TIP_SPLUS_MAX_GAME)
         or L.TIP_SPLUS_MAX_ADDON):format(valueText(s, s.max)),
     }

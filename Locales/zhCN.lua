@@ -145,6 +145,7 @@ SP.Locales.zhCN = {
   TIP_GAME_MIN = "游戏最小：%s",
   TIP_GAME_MAX = "游戏最大：%s",
   TIP_SNAPSHOT = "快照值：%s",
+  TIP_REC_VALUE = "推荐值：%s",
   TIP_SPLUS_MAX_CLIENT = "Settings+ 最大：%s（游戏拒绝更高值）",
   TIP_SPLUS_MAX_ADDON = "Settings+ 最大：%s（游戏未设上限）",
   TIP_SPLUS_MAX_GAME = "Settings+ 最大：%s（游戏自身范围）",

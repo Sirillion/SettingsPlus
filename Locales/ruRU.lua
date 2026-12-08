@@ -145,6 +145,7 @@ SP.Locales.ruRU = {
   TIP_GAME_MIN = "Мин. в игре: %s",
   TIP_GAME_MAX = "Макс. в игре: %s",
   TIP_SNAPSHOT = "Значение в снимке: %s",
+  TIP_REC_VALUE = "Рекомендуемое значение: %s",
   TIP_SPLUS_MAX_CLIENT = "Макс. Settings+: %s (больше игра не принимает)",
   TIP_SPLUS_MAX_ADDON = "Макс. Settings+: %s (игра не задаёт предел)",
   TIP_SPLUS_MAX_GAME = "Макс. Settings+: %s (собственный диапазон игры)",

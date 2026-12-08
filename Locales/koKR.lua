@@ -145,6 +145,7 @@ SP.Locales.koKR = {
   TIP_GAME_MIN = "게임 최소: %s",
   TIP_GAME_MAX = "게임 최대: %s",
   TIP_SNAPSHOT = "스냅샷 값: %s",
+  TIP_REC_VALUE = "추천값: %s",
   TIP_SPLUS_MAX_CLIENT = "Settings+ 최대: %s (게임이 더 높은 값을 거부함)",
   TIP_SPLUS_MAX_ADDON = "Settings+ 최대: %s (게임에 제한이 없음)",
   TIP_SPLUS_MAX_GAME = "Settings+ 최대: %s (게임 자체 범위)",

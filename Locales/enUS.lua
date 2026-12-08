@@ -73,6 +73,7 @@ SP.Locales.enUS = {
   TIP_GAME_MIN = "Game Min: %s",
   TIP_GAME_MAX = "Game Max: %s",
   TIP_SNAPSHOT = "Snapshot Value: %s",
+  TIP_REC_VALUE = "Recommended Value: %s",
   TIP_SPLUS_MAX_CLIENT = "Settings+ Max: %s (the game refuses more)",
   TIP_SPLUS_MAX_ADDON = "Settings+ Max: %s (the game sets no limit)",
   TIP_SPLUS_MAX_GAME = "Settings+ Max: %s (the game's own range)",

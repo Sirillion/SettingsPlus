@@ -145,6 +145,7 @@ SP.Locales.ptBR = {
   TIP_GAME_MIN = "Mín. do jogo: %s",
   TIP_GAME_MAX = "Máx. do jogo: %s",
   TIP_SNAPSHOT = "Valor do snapshot: %s",
+  TIP_REC_VALUE = "Valor recomendado: %s",
   TIP_SPLUS_MAX_CLIENT = "Máx. do Settings+: %s (o jogo recusa mais)",
   TIP_SPLUS_MAX_ADDON = "Máx. do Settings+: %s (o jogo não define limite)",
   TIP_SPLUS_MAX_GAME = "Máx. do Settings+: %s (a faixa do próprio jogo)",

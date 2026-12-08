@@ -256,7 +256,12 @@ step("marks under the slider: console default and snapshot", function()
   d:PlaceMarks()
   assert(d.markDefault.text:GetText() == "|T1234:12:10:0:0:40:48:20:30:24:12|t", d.markDefault.text:GetText())
   assert(d.markRec.text:GetText():find("^|T1234:"), "recommended points down")
-  assert(SP:SnapshotValue("farclip") == nil or d.markSnap.text:GetText() == "|A:Professions-Icon-Skill-Medium:12:10|a")
+  assert(SP:SnapshotValue("farclip") == nil or d.markSnap.text:GetText() == "|T1234:12:10:0:0:40:48:20:30:12:24|t", "snapshot points up")
+  -- The arrows before the values are the same markup, at the same size.
+  d:Refresh()
+  assert(d.valuesRight:GetText():find("|T1234:12:10:0:0:40:48:20:30:12:24|t ", 1, true), "default arrow in the text")
+  assert(d.values:GetText():find("|T1234:12:10:0:-4:", 1, true), "snapshot and recommended arrows in the text")
+  assert(d.values:GetText():find(SP.L.TIP_REC_VALUE:format("10000"), 1, true), "Recommended Value line")
   C_Texture.GetAtlasInfo = getInfo
   d:PlaceMarks()
   -- Along the track: the lowest value at the left end, the highest at the right.
