@@ -142,20 +142,38 @@ S.HasAtlas = hasAtlas
 -- when the client has it, otherwise our own (dark track, knob, two small buttons).
 -- onChange(value) is called when the player moves it (not when Set is called).
 -- Returns an object with :Set(min, max, step, value), :SetEnabled(on) and .frame to anchor.
+-- Where a value sits along the slider's track: x from the track's left edge to the middle of
+-- the thumb at that value (the thumb's middle runs from half a thumb in at each end).
+local function addOffsetOf(o)
+  function o:OffsetOf(value)
+    local track, min, max = self.track, self.min, self.max
+    if not track or not min or not max then return nil end
+    local w = track:GetWidth() or 0
+    if w <= 0 then return nil end
+    local thumb = track.GetThumbTexture and track:GetThumbTexture()
+    local half = math.min(((thumb and thumb:GetWidth()) or 0) / 2, w / 2)
+    local frac = max > min and (math.max(min, math.min(max, value)) - min) / (max - min) or 0
+    return half + frac * (w - 2 * half)
+  end
+end
+
 function S.StepSlider(parent, width, onChange)
   local o = {}
   local updating
+  addOffsetOf(o)
 
   local ok, f = pcall(CreateFrame, "Frame", nil, parent, "MinimalSliderWithSteppersTemplate")
   if ok and f and f.Init and f.Slider and MinimalSliderWithSteppersMixin and MinimalSliderWithSteppersMixin.Event then
     f:SetSize(width, 20)
     o.frame = f
+    o.track = f.Slider
     local okReg = pcall(f.RegisterCallback, f, MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, v)
       if not updating then onChange(v) end
     end, o)
     if okReg then
       function o:Set(min, max, step, value)
         updating = true
+        o.min, o.max = min, max
         local steps = math.max(1, math.floor((max - min) / step + 0.5))
         local done = pcall(f.Init, f, value, min, max, steps, {})
         if not done then f.Slider:SetMinMaxValues(min, max) f.Slider:SetValueStep(step) f.Slider:SetValue(value) end
@@ -177,6 +195,7 @@ function S.StepSlider(parent, width, onChange)
   s:SetPoint("LEFT", 26, 0)
   s:SetPoint("RIGHT", -26, 0)
   s:SetHeight(10)
+  o.track = s
   s:SetBackdrop(BACKDROP)
   s:SetBackdropColor(0, 0, 0, 0.6)
   s:SetBackdropBorderColor(unpack(S.BORDER))
@@ -202,6 +221,7 @@ function S.StepSlider(parent, width, onChange)
   fwd:SetPoint("RIGHT", 0, 0)
   function o:Set(min, max, step, value)
     updating = true
+    o.min, o.max = min, max
     s:SetMinMaxValues(min, max)
     s:SetValueStep(step)
     s:SetValue(value)

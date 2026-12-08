@@ -224,6 +224,21 @@ step("select farclip", function()
   list:Select("farclip")
   assert(SettingsPlusFrame.details.setting.cvar == "farclip")
 end)
+step("marks under the slider: console default and snapshot", function()
+  local d = SettingsPlusFrame.details
+  runTimers()
+  assert(d.markDefault:IsShown(), "default mark")
+  assert(d.markSnap:IsShown() == (SP:SnapshotValue("farclip") ~= nil), "snapshot mark only with a snapshot")
+  -- Along the track: the lowest value at the left end, the highest at the right.
+  local track = d.slider.track
+  local thumbW = 20
+  track.GetThumbTexture = function() return { GetWidth = function() return thumbW end } end
+  local s = d.setting
+  local lo, hi, mid = d.slider:OffsetOf(s.min), d.slider:OffsetOf(s.max), d.slider:OffsetOf((s.min + s.max) / 2)
+  assert(lo == thumbW / 2 and hi == track:GetWidth() - thumbW / 2, "ends")
+  assert(math.abs(mid - track:GetWidth() / 2) < 0.01, "middle")
+  assert(d.slider:OffsetOf(s.min - 1000) == lo, "kept on the track")
+end)
 step("slider moves farclip up", function()
   local d = SettingsPlusFrame.details
   local f = d.slider.frame

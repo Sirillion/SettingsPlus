@@ -274,6 +274,11 @@ local function showLevel(tex, level, up)
   if tex.SetRotation then tex:SetRotation(up and 0 or math.pi) end
   tex:Show()
 end
+-- The same arrow inside a line of text (before Console Default and Snapshot Value), or nothing.
+local function levelIcon(level)
+  if not S.HasAtlas(LEVEL_ATLAS[level]) then return "" end
+  return "|A:" .. LEVEL_ATLAS[level] .. ":12:10|a "
+end
 
 local function buildEntry(f)
   if f.spBuilt then return end
@@ -633,6 +638,41 @@ local function createDetails(parent)
   end)
   d.valueText:SetPoint("LEFT", d.slider.frame, "RIGHT", 6, 0)
 
+  -- Marks under the slider's track: a green arrow at the console default, a yellow one at the
+  -- snapshot value (the list's level arrows). The same arrows stand before those two values.
+  d.markDefault = d.slider.frame:CreateTexture(nil, "OVERLAY")
+  d.markDefault:SetSize(11, 13)
+  d.markSnap = d.slider.frame:CreateTexture(nil, "OVERLAY", nil, 1)
+  d.markSnap:SetSize(11, 13)
+  function d:PlaceMarks()
+    local s = self.setting
+    local name = s and SP:CVarFor(s)
+    local function x(v)
+      if v == nil then return nil end
+      if s.values then v = SP:ValueIndex(s, v) end
+      return self.slider:OffsetOf(v)
+    end
+    local xd, xs
+    if name and self.slider.frame:IsShown() then
+      xd = x(SP:GetDefault(s))
+      xs = x(SP:ToNumber(s, SP:SnapshotValue(name)))
+    end
+    -- At the same place, side by side (default on the left) so both show.
+    if xd and xs and math.abs(xd - xs) < 9 then
+      local mid = (xd + xs) / 2
+      xd, xs = mid - 5, mid + 5
+    end
+    for tex, pos in pairs({ [self.markDefault] = { xd, 1 }, [self.markSnap] = { xs, 2 } }) do
+      if pos[1] then
+        showLevel(tex, pos[2], true)
+        tex:ClearAllPoints()
+        tex:SetPoint("TOP", self.slider.track, "BOTTOMLEFT", pos[1], -1)
+      else
+        tex:Hide()
+      end
+    end
+  end
+
   d.warning = d:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
   d.warning:SetWidth(305)
   d.warning:SetJustifyH("LEFT")
@@ -807,7 +847,7 @@ local function createDetails(parent)
     self.slider.frame:ClearAllPoints()
     self.slider.frame:SetPoint("TOPLEFT", 27, -(y + 22))
     self.valuesTitle:ClearAllPoints()
-    self.valuesTitle:SetPoint("TOPLEFT", self.slider.frame, "BOTTOMLEFT", 0, -10)
+    self.valuesTitle:SetPoint("TOPLEFT", self.slider.frame, "BOTTOMLEFT", 0, -16)
 
     local name = SP:CVarFor(s)
     local v = SP:GetValue(s)
@@ -819,6 +859,7 @@ local function createDetails(parent)
       end
       self.slider:SetEnabled(true)
       showValue(s, v)
+      self:PlaceMarks()
       self.btnDefault:Enable()
       self.btnRec:Enable()
     else
@@ -844,12 +885,12 @@ local function createDetails(parent)
       return (s.menu or s.menuUnchecked) and L.NOT_MEASURED or "-"
     end
     -- Game Min over Game Max on the left; Console Default on the right on the Game Min line.
-    self.valuesRight:SetText(L.TIP_DEFAULT:format(name and valueText(s, SP:GetDefault(s)) or "-"))
+    self.valuesRight:SetText(levelIcon(1) .. L.TIP_DEFAULT:format(name and valueText(s, SP:GetDefault(s)) or "-"))
     local first = {
       L.TIP_GAME_MIN:format(menuValue(s.gameMin)),
       L.TIP_GAME_MAX:format(menuValue(s.gameMax)),
       "", -- a blank line; the current value shows next to the slider
-      L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
+      levelIcon(2) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
       ((s.maxBy == "client" and L.TIP_SPLUS_MAX_CLIENT) or (s.maxBy == "game" and L.TIP_SPLUS_MAX_GAME)
         or L.TIP_SPLUS_MAX_ADDON):format(valueText(s, s.max)),
     }
@@ -858,7 +899,11 @@ local function createDetails(parent)
     self.valueBlocks = blocks
     self:FitValues()
     -- Positions are not always laid out yet when the window has just opened: check again next frame.
-    C_Timer.After(0, function() if self.setting == s then self:FitValues() end end)
+    C_Timer.After(0, function()
+      if self.setting ~= s then return end
+      self:FitValues()
+      self:PlaceMarks()
+    end)
   end
 
   return d
