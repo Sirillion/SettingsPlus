@@ -224,6 +224,25 @@ step("select farclip", function()
   list:Select("farclip")
   assert(SettingsPlusFrame.details.setting.cvar == "farclip")
 end)
+step("quality or performance tooltip", function()
+  local expect = {
+    farclip = "higher", lodObjectCullSize = "lower", lodObjectMinSize = "lower", dynamicLod = "lower",
+    cameraZoomSpeed = "taste", FootstepSounds = "taste", Sound_ListenerAtCharacter = "taste",
+    screenshotQuality = "file", Sound_EnableReverb = "higher",
+  }
+  for cvar, e in pairs(expect) do
+    assert(SP:EffectOf(SP.SettingByCVar[cvar]) == e, cvar .. " is " .. tostring(SP:EffectOf(SP.SettingByCVar[cvar])))
+  end
+  local d, list = SettingsPlusFrame.details, SettingsPlusFrame.list
+  for _, s in ipairs(SP.Settings) do
+    d:SetSetting(s)
+    assert(d.quality:IsShown() and type(d.quality.text) == "string" and not d.quality.text:find("^QP_"), s.cvar .. ": tooltip")
+  end
+  d:SetSetting(SP.SettingByCVar["dynamicLod"])
+  assert(d.quality.text == SP.L.QP_OFF, "toggle wording")
+  list:Select("farclip")
+  assert(d.quality.text == SP.L.QP_HIGHER)
+end)
 step("marks under the slider: console default and snapshot", function()
   local d = SettingsPlusFrame.details
   runTimers()

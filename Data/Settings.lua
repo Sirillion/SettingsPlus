@@ -33,6 +33,11 @@
 --            Without a menu: the range the client's own help text gives, when it gives one. ffxGlow: 0/1
 --            from Warcraft Wiki (it was a checkbox in the options before 4.0.1).
 --   caution  show the W_<cvar> warning above the buttons (a known side effect on some hardware).
+--   effect   which way gives quality (the details panel's quality/performance tooltip, SP:EffectOf):
+--            "reverse" lower (or off) gives more quality, though lowerIsMore is not set;
+--            "taste" no effect on quality or performance; "file" only the saved screenshots.
+--            Without it: higher (or on) gives more quality, lower more performance; lowerIsMore
+--            turns that round. Camera, Screenshots and Music and Small Sounds have their own.
 --   icon     its own icon in the details panel (a file in Interface\Icons); else the group's icon.
 -- Names and explanations are in the locale files (N_<cvar> and D_<cvar>).
 local _, SP = ...
@@ -94,7 +99,7 @@ SP.Settings = {
     min = 6, max = 100, maxBy = "client", tested = 6, step = 1, rec = 8, lowerIsMore = true },
   -- lodObjectMinSize: higher only hides more (no visible gain past the menu), so Settings+ keeps
   -- to the menu's own values, 0 to 30.
-  { cvar = "lodObjectMinSize", menu = "ENV", gameMin = 0, gameMax = 20, raid = "RAIDlodObjectMinSize", group = "view", kind = "range",
+  { cvar = "lodObjectMinSize", effect = "reverse", menu = "ENV", gameMin = 0, gameMax = 20, raid = "RAIDlodObjectMinSize", group = "view", kind = "range",
     min = 0, max = 30, maxBy = "game", tested = 30, step = 1, rec = 20 },
   -- No game menu changes these three (every menu level was watched). wmoLodDistScale is open
   -- in the client (probe); lodObjectSizeScale was not probed. Neither goes below the default 1.
@@ -105,7 +110,7 @@ SP.Settings = {
   -- wmoLodDistScale: no visible change in game, even with wmoLodDist at 100 (tested 1 to 4).
   { cvar = "wmoLodDistScale", group = "view", kind = "range",
     min = 1, max = 4, maxBy = "addon", tested = 4, step = 0.25, rec = 1 },
-  { cvar = "dynamicLod", gameMin = 0, gameMax = 1, group = "view", kind = "toggle",
+  { cvar = "dynamicLod", effect = "reverse", gameMin = 0, gameMax = 1, group = "view", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 0 },
   -- World streaming: how far around the camera, and how far ahead of movement, the world is
   -- loaded in advance. No game menu changes these (watched); not probed. Never below the default.
@@ -256,9 +261,9 @@ SP.Settings = {
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
   { cvar = "Sound_EnableDSPEffects", gameMin = 0, gameMax = 1, group = "soundSpace", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
-  { cvar = "Sound_ListenerAtCharacter", gameMin = 0, gameMax = 1, group = "soundSpace", kind = "toggle",
+  { cvar = "Sound_ListenerAtCharacter", effect = "taste", gameMin = 0, gameMax = 1, group = "soundSpace", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
-  { cvar = "Sound_AlternateListener", gameMin = 0, gameMax = 1, group = "soundSpace", kind = "toggle",
+  { cvar = "Sound_AlternateListener", effect = "taste", gameMin = 0, gameMax = 1, group = "soundSpace", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 1 },
   { cvar = "Sound_ZoneMusicNoDelay", menu = "LOOPMUSIC", gameMin = 0, gameMax = 1, group = "soundDetails", kind = "toggle",
     min = 0, max = 1, maxBy = "game", tested = 1, step = 1, rec = 0 },

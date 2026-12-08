@@ -685,11 +685,29 @@ local function createDetails(parent)
   d.warning:SetTextColor(unpack(PAST_COLOR))
   d.warning:SetText(L.PAST_GAME_WARNING)
 
-  -- Dev mode: a small marker in the top right corner on settings not fully tested yet; its
-  -- tooltip says what is left.
+  -- In the top right corner, level with the setting's name: which way gives quality and which
+  -- performance, in its tooltip.
+  d.quality = CreateFrame("Frame", nil, d)
+  d.quality:SetSize(20, 20)
+  d.quality:SetPoint("TOPRIGHT", -14, -25)
+  d.quality:EnableMouse(true)
+  local qualityIcon = d.quality:CreateTexture(nil, "OVERLAY")
+  qualityIcon:SetAllPoints()
+  qualityIcon:SetTexture("Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew")
+  d.quality:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine(SP.L.QP_TITLE)
+    GameTooltip:AddLine(self.text, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  d.quality:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+  -- Dev mode: a small marker on the corner of the setting's icon on settings not fully tested
+  -- yet; its tooltip says what is left.
   d.dev = CreateFrame("Frame", nil, d)
-  d.dev:SetSize(20, 20)
-  d.dev:SetPoint("TOPRIGHT", -14, -14)
+  d.dev:SetSize(18, 18)
+  d.dev:SetPoint("CENTER", d.iconFrame, "BOTTOMRIGHT", -3, 3)
+  d.dev:SetFrameLevel(d.iconFrame:GetFrameLevel() + 5)
   d.dev:EnableMouse(true)
   local devIcon = d.dev:CreateTexture(nil, "OVERLAY")
   devIcon:SetAllPoints()
@@ -807,6 +825,13 @@ local function createDetails(parent)
     self.noTwin:Hide()
     self.extra:Hide()
     self.caution:SetShown(s and s.caution and true or false)
+    self.quality:SetShown(s ~= nil)
+    if s then
+      local effect = SP:EffectOf(s)
+      local toggle = s.kind == "toggle"
+      self.quality.text = SP.L[(effect == "taste" and "QP_TASTE") or (effect == "file" and "QP_FILE")
+        or (effect == "higher" and (toggle and "QP_ON" or "QP_HIGHER")) or (toggle and "QP_OFF" or "QP_LOWER")]
+    end
     self.dev.notes = s and devNotes(s)
     self.dev:SetShown(self.dev.notes ~= nil)
     if not s then
@@ -896,7 +921,7 @@ local function createDetails(parent)
       L.TIP_GAME_MIN:format(menuValue(s.gameMin)),
       L.TIP_GAME_MAX:format(menuValue(s.gameMax)),
       "", -- a blank line; the current value shows next to the slider
-      levelIcon(2, -2) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
+      levelIcon(2, -4) .. L.TIP_SNAPSHOT:format(name and valueText(s, SP:ToNumber(s, SP:SnapshotValue(name))) or "-"),
       levelIndent() .. ((s.maxBy == "client" and L.TIP_SPLUS_MAX_CLIENT) or (s.maxBy == "game" and L.TIP_SPLUS_MAX_GAME)
         or L.TIP_SPLUS_MAX_ADDON):format(valueText(s, s.max)),
     }

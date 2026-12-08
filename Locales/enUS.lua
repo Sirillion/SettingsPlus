@@ -112,6 +112,13 @@ SP.Locales.enUS = {
   DEV_TESTED_UP_TO = "Tested in game up to %s. Higher values are untried.",
   DEV_TESTED_DOWN_TO = "Tested in game down to %s. Lower values are untried.",
   DEV_UNCONFIRMED = "The values hold, but no visible effect has been seen in game yet.",
+  QP_TITLE = "Quality or Performance",
+  QP_HIGHER = "Higher: more quality.\nLower: more performance.",
+  QP_LOWER = "Lower: more quality.\nHigher: more performance.",
+  QP_ON = "On: more quality.\nOff: more performance.",
+  QP_OFF = "Off: more quality.\nOn: more performance.",
+  QP_TASTE = "A matter of taste: it does not change quality or performance.",
+  QP_FILE = "Only changes the screenshots you save, not the game's quality or performance.",
 
   -- Welcome screen and snapshot
   WELCOME_TITLE = "Welcome to Settings+",
